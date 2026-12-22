@@ -447,8 +447,6 @@ dialog.vid::backdrop{background:rgba(29,5,9,.9)}
  .hero .qd{margin-top:.2rem}
  .hero .qd button::after{width:6px;height:6px}
 }
-/* mobiili: Driven soittimen napit puoleen kokoon */
-@media(max-width:760px){.vbox iframe{width:200%;height:200%;transform:scale(.5);transform-origin:0 0}}
 </style>
 </head>
 <body>
@@ -607,12 +605,13 @@ dialog.vid::backdrop{background:rgba(29,5,9,.9)}
   ln.forEach(function(n,k){var sp=document.createElement("span");sp.setAttribute("role","listitem");sp.className="l"+(k%5);sp.textContent=n;lc.appendChild(sp)});
   /* video */
   var dlg=document.getElementById("vid"),vbox=document.getElementById("vbox");
-  /* mobiili: Drive-video ilman Driven soitinta. Jos suora toisto ei onnistu, avataan Driven upotus. */
+  /* mobiili: video ilman Driven soitinta omasta mp4-tiedostosta. Jos tiedostoa ei löydy, avataan Driven upotus. */
+  var MP4={"1FANWHyImDYRViXK2CWzPUKHrf3495AwP":"videot/hulkkonen.mp4","1fyAKFIquBkW81hqYb-90OKLfJViEOnTN":"videot/ilona.mp4","1dXA_guunvOxGUZEhU-ZvRzXHDK4_4Qw-":"videot/bluumi.mp4"};
   function nativeVideo(id,src,title){
     vbox.style.aspectRatio="9/16";vbox.style.width="min(100%,45svh)";
     var v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.disablePictureInPicture=true;
     v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w800";
-    v.src="https://drive.usercontent.google.com/download?id="+id+"&export=download";
+    v.src=MP4[id];
     v.onclick=function(){if(v.paused)v.play();else v.pause()};
     v.onerror=function(){if(!v.isConnected)return;v.remove();openFrame(src,title)};
     vbox.appendChild(v);
@@ -627,7 +626,7 @@ dialog.vid::backdrop{background:rgba(29,5,9,.9)}
     else if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(src)){var v=document.createElement("video");v.src=src;v.controls=true;v.autoplay=true;v.playsInline=true;v.onloadedmetadata=function(){var r=v.videoWidth/v.videoHeight;vbox.style.aspectRatio=r;vbox.style.width="min(100%,"+80*r+"svh)"};vbox.appendChild(v)}
     else{
       var id=(src.match(/drive\.google\.com\/file\/d\/([^\/]+)/)||[])[1];
-      if(id&&window.matchMedia("(max-width:760px)").matches)nativeVideo(id,src,title);else openFrame(src,title);
+      if(MP4[id]&&window.matchMedia("(max-width:760px)").matches)nativeVideo(id,src,title);else openFrame(src,title);
     }
     dlg.showModal();
   }
