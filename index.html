@@ -602,11 +602,28 @@ dialog.vid::backdrop{background:rgba(29,5,9,.9)}
   ln.forEach(function(n,k){var sp=document.createElement("span");sp.setAttribute("role","listitem");sp.className="l"+(k%5);sp.textContent=n;lc.appendChild(sp)});
   /* video */
   var dlg=document.getElementById("vid"),vbox=document.getElementById("vbox");
+  /* mobiili: Drive-video ilman Driven soitinta. Jos suora toisto ei onnistu, avataan Driven upotus. */
+  function nativeVideo(id,src,title){
+    vbox.style.aspectRatio="9/16";vbox.style.width="min(100%,45svh)";
+    var v=document.createElement("video");v.playsInline=true;v.setAttribute("playsinline","");v.disablePictureInPicture=true;
+    v.poster="https://drive.google.com/thumbnail?id="+id+"&sz=w800";
+    v.src="https://drive.usercontent.google.com/download?id="+id+"&export=download";
+    v.onclick=function(){if(v.paused)v.play();else v.pause()};
+    v.onerror=function(){if(!v.isConnected)return;v.remove();openFrame(src,title)};
+    vbox.appendChild(v);
+    var pr=v.play();if(pr)pr.catch(function(){});
+  }
+  function openFrame(src,title){
+    var f=document.createElement("iframe");if(src.indexOf("drive.google.com")>-1)f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");f.src=src;f.allow="autoplay; fullscreen; picture-in-picture";f.setAttribute("allowfullscreen","");f.title=title||"Video";vbox.appendChild(f);if(src.indexOf("drive.google.com")>-1){vbox.style.aspectRatio="9/16";vbox.style.width="min(100%,45svh)";var c=document.createElement("div");c.setAttribute("aria-hidden","true");c.style.cssText="position:absolute;z-index:1;top:0;right:0;width:72px;height:72px";vbox.appendChild(c)}
+  }
   function openVideo(src,title){
     vbox.innerHTML="";vbox.style.aspectRatio=vbox.style.width="";
     if(!src){var m=document.createElement("p");m.className="vnone";m.textContent="Video lisätään tähän.";vbox.appendChild(m)}
     else if(/\.(mp4|webm|mov|m4v)(\?|$)/i.test(src)){var v=document.createElement("video");v.src=src;v.controls=true;v.autoplay=true;v.playsInline=true;v.onloadedmetadata=function(){var r=v.videoWidth/v.videoHeight;vbox.style.aspectRatio=r;vbox.style.width="min(100%,"+80*r+"svh)"};vbox.appendChild(v)}
-    else{var f=document.createElement("iframe");if(src.indexOf("drive.google.com")>-1)f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");f.src=src;f.allow="autoplay; fullscreen; picture-in-picture";f.setAttribute("allowfullscreen","");f.title=title||"Video";vbox.appendChild(f);if(src.indexOf("drive.google.com")>-1){vbox.style.aspectRatio="9/16";vbox.style.width="min(100%,45svh)";var c=document.createElement("div");c.setAttribute("aria-hidden","true");c.style.cssText="position:absolute;z-index:1;top:0;right:0;width:72px;height:72px";vbox.appendChild(c)}}
+    else{
+      var id=(src.match(/drive\.google\.com\/file\/d\/([^\/]+)/)||[])[1];
+      if(id&&window.matchMedia("(max-width:760px)").matches)nativeVideo(id,src,title);else openFrame(src,title);
+    }
     dlg.showModal();
   }
   document.getElementById("vidbtn").addEventListener("click",function(){openVideo(this.getAttribute("data-video"),"Esittelyvideo")});
